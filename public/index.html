@@ -245,7 +245,7 @@ input[type=time],input[type=date]{font:inherit;color:inherit;background:transpar
     </div>
     <p class="help">Helg och lov följer Stockholms stads lovschema till och med jullovet 2027/28. Morgonnotisen kommer då på den senare tiden.</p>
     <p class="help">Ansiktet tvättas bara i duschen. Måndagar, och fredagar när det inte är syrakväll, mjukar du upp flagorna direkt efter duschen med kräm i tio minuter och en mjuk tvättlapp.</p>
-    <p class="help">Upptrappning: vecka 1–2 söndagar, vecka 3–6 onsdagar och söndagar, därefter även fredagar. Syran går på panna, kinder och näsrygg, aldrig där Epiduo smörjs.</p>
+    <p class="help">Mjölksyra onsdagar, fredagar och söndagar. Efter en paus börjar den om med bara söndagar i två veckor. Syran går på panna, kinder och näsrygg, aldrig där Epiduo smörjs.</p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -277,7 +277,7 @@ function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0
 function parse(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d) }
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove("on"),2600) }
 
-/* Mjölksyreschema: vecka 1–2 sön, vecka 3–6 ons+sön, sedan även fre */
+/* Mjölksyreschema: vecka 1–2 sön, sedan ons+fre+sön (ändrat dec 2026: tålde syran bra) */
 function acidWeek(dateStr){
   if(!S.acidStart) return -1;
   const days = Math.round((parse(dateStr) - parse(S.acidStart)) / DAY);
@@ -287,7 +287,6 @@ function isAcid(dateStr){
   const w = acidWeek(dateStr); if(w < 0) return false;
   const dow = parse(dateStr).getDay();
   if(w < 2) return dow === 0;
-  if(w < 6) return dow === 0 || dow === 3;
   return dow === 0 || dow === 3 || dow === 5;
 }
 
@@ -472,7 +471,7 @@ function renderSettings(){
   $("#lovStatus").textContent = nl ? (nl[0] <= today ? `${nl[2]} pågår` : `Nästa lov: ${nl[2].toLowerCase()} ${parse(nl[0]).toLocaleDateString("sv-SE",{day:"numeric",month:"long"})}`) : "Lovschemat behöver uppdateras"; $("#acidStart").value = S.acidStart || "";
   const w = acidWeek(iso(new Date()));
   $("#acidStatus").textContent = w < 0 ? "Börjar " + parse(S.acidStart).toLocaleDateString("sv-SE",{day:"numeric",month:"long"})
-    : `Vecka ${w+1}: ` + (w<2 ? "söndagar" : w<6 ? "onsdagar och söndagar" : "onsdagar, fredagar och söndagar");
+    : `Vecka ${w+1}: ` + (w<2 ? "söndagar" : "onsdagar, fredagar och söndagar");
   $("#pushSwitch").setAttribute("aria-checked", !!S.notify);
   $("#pushStatus").textContent = S.notify ? `På, ${S.morning} (${S.morningLate} helg och lov), dusch ${S.shower}, kväll ${S.evening}` : "Av";
 }

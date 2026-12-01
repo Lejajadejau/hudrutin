@@ -22,7 +22,7 @@ export async function push(sub, payload) {
   return webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 3600, urgency: "high" });
 }
 
-/* Samma schema som i appen: vecka 1–2 sön, vecka 3–6 ons+sön, sedan även fre */
+/* Samma schema som i appen: vecka 1–2 sön, sedan ons+fre+sön */
 export function isAcid(dateStr, acidStart) {
   if (!acidStart) return false;
   const p = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
@@ -30,7 +30,6 @@ export function isAcid(dateStr, acidStart) {
   if (days < 0) return false;
   const w = Math.floor(days / 7), dow = new Date(p(dateStr)).getUTCDay();
   if (w < 2) return dow === 0;
-  if (w < 6) return dow === 0 || dow === 3;
   return dow === 0 || dow === 3 || dow === 5;
 }
 
